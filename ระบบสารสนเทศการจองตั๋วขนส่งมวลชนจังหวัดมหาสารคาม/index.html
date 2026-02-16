@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสารสนเทศการจองตั๋วขนส่งมวลชนจังหวัดมหาสารคาม</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">🚌</span>
+                <span class="brand-text">MSK Transport</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active">หน้าหลัก</a>
+                <a href="#booking" class="nav-link">จองตั๋ว</a>
+                <a href="#mybookings" class="nav-link">ตั๋วของฉัน</a>
+                <a href="#routes" class="nav-link">เส้นทาง</a>
+                <a href="./timetable.html" class="nav-link" style="display:inline-block;text-decoration:none;">
+    ตารางเวลารถเข้า-ออก
+</a>
+            <div class="nav-auth">
+                <button class="btn-login" id="btnLogin">เข้าสู่ระบบ</button>
+                <button class="btn-register" id="btnRegister">สมัครสมาชิก</button>
+                <div class="user-profile" id="userProfile" style="display: none;">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name" id="userName"></span>
+                    <button class="btn-logout" id="btnLogout">ออกจากระบบ</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="hero-subtitle">ยินดีต้อนรับสู่</span>
+                ระบบสารสนเทศการจองตั๋วขนส่งมวลชน
+                <span class="hero-location">จังหวัดมหาสารคาม</span>
+            </h1>
+            <p class="hero-description">จองตั๋วง่าย สะดวก รวดเร็ว ผ่านระบบออนไลน์</p>
+            <button class="btn-hero" onclick="scrollToBooking()">เริ่มจองตั๋ว</button>
+        </div>
+    </section>
+
+    <!-- Quick Booking Section -->
+    <section class="booking-section" id="booking">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="title-icon">🎫</span>
+                จองตั๋วเดินทาง
+            </h2>
+
+            <div class="booking-card">
+                <div class="booking-form">
+                    <div class="form-group">
+                        <label for="routeSelect">เลือกเส้นทาง</label>
+                        <select id="routeSelect" class="form-control" onchange="updateRouteInfo()">
+                            <option value="">-- เลือกเส้นทาง --</option>
+                            <option value="1" data-from="มหาสารคาม" data-to="กันทรวิชัย" data-price="25">มหาสารคาม - กันทรวิชัย (25 บาท)</option>
+                            <option value="2" data-from="มหาสารคาม" data-to="ร้อยเอ็ด" data-price="50">มหาสารคาม - ร้อยเอ็ด (50 บาท)</option>
+                            <option value="3" data-from="มหาสารคาม" data-to="ขอนแก่น" data-price="70">มหาสารคาม - ขอนแก่น (70 บาท)</option>
+                            <option value="4" data-from="มหาสารคาม" data-to="นาดูน" data-price="40">มหาสารคาม - นาดูน (40 บาท)</option>
+                            <option value="5" data-from="ในเมือง" data-to="มหาสารคาม" data-price="15">วนรอบในเมืองมหาสารคาม (15 บาท)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="travelDate">วันที่เดินทาง</label>
+                            <input type="date" id="travelDate" class="form-control" onchange="loadSchedules()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="scheduleSelect">เวลาเดินทาง</label>
+                            <select id="scheduleSelect" class="form-control" onchange="updateBookingInfo()">
+                                <option value="">-- เลือกเวลา --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="passengerCount">จำนวนผู้โดยสาร</label>
+                            <input type="number" id="passengerCount" class="form-control" min="1" max="10" value="1" onchange="calculateTotal()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passengerType">ประเภทผู้โดยสาร</label>
+                            <select id="passengerType" class="form-control" onchange="calculateTotal()">
+                                <option value="1">ผู้ใหญ่ (เต็มราคา)</option>
+                                <option value="0.5">เด็ก/ผู้สูงอายุ (ลด 50%)</option>
+                                <option value="0.8">นักเรียน/นักศึกษา (ลด 20%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="booking-summary">
+                        <div class="summary-row">
+                            <span>ต้นทาง:</span>
+                            <strong id="summaryFrom">-</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>ปลายทาง:</span>
+                            <strong id="summaryTo">-</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>วันที่:</span>
+                            <strong id="summaryDate">-</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>เวลา:</span>
+                            <strong id="summaryTime">-</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>ที่นั่งว่าง:</span>
+                            <strong id="availableSeats" class="available-seats">-</strong>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-row total">
+                            <span>ราคารวม:</span>
+                            <strong id="totalPrice">0 บาท</strong>
+                        </div>
+                    </div>
+
+                    <button class="btn-book" id="btnBook" onclick="bookTicket()">
+                        <span class="btn-icon">✓</span>
+                        ยืนยันการจอง
+                    </button>
+                </div>
+
+                <div class="booking-info">
+                    <div class="info-card">
+                        <div class="info-icon">📋</div>
+                        <h3>วิธีการจอง</h3>
+                        <ol>
+                            <li>เลือกเส้นทางที่ต้องการเดินทาง</li>
+                            <li>เลือกวันที่และเวลาเดินทาง</li>
+                            <li>ระบุจำนวนผู้โดยสาร</li>
+                            <li>ตรวจสอบข้อมูลและยืนยันการจอง</li>
+                            <li>ชำระเงินที่หน้าเคาน์เตอร์หรือออนไลน์</li>
+                        </ol>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">💳</div>
+                        <h3>ช่องทางชำระเงิน</h3>
+                        <ul>
+                            <li>ชำระที่เคาน์เตอร์ (เงินสด)</li>
+                            <li>โอนผ่านธนาคาร</li>
+                            <li>พร้อมเพย์</li>
+                            <li>บัตรเครดิต/เดบิต</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">⚠️</div>
+                        <h3>ข้อควรทราบ</h3>
+                        <ul>
+                            <li>กรุณามาถึงก่อนเวลาออกรถ 15 นาที</li>
+                            <li>สามารถยกเลิกการจองได้ก่อนเวลาเดินทาง 2 ชั่วโมง</li>
+                            <li>นำบัตรประชาชนมาแสดงเพื่อรับตั๋ว</li>
+                            <li>ผู้โดยสารต้องรับตั๋วที่เคาน์เตอร์ก่อนขึ้นรถ</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- My Bookings Section -->
+    <section class="mybookings-section" id="mybookings">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="title-icon">📋</span>
+                ตั๋วของฉัน
+            </h2>
+
+            <div id="bookingsList" class="bookings-grid">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>ยังไม่มีการจองตั๋ว</p>
+                    <button class="btn-primary" onclick="scrollToBooking()">จองตั๋วเลย</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Routes Section -->
+    <section class="routes-section" id="routes">
+        <div class="container">
+            <h2 class="section-title">
+                <span class="title-icon">🗺️</span>
+                เส้นทางทั้งหมด
+            </h2>
+
+            <div class="routes-grid">
+                <div class="route-item">
+                    <div class="route-badge">สาย 1</div>
+                    <h3>มหาสารคาม - กันทรวิชัย</h3>
+                    <div class="route-details">
+                        <p>📍 ระยะทาง: 25 กม.</p>
+                        <p>⏱️ เวลาเดินทาง: 45 นาที</p>
+                        <p>💰 ค่าโดยสาร: 25 บาท</p>
+                    </div>
+                </div>
+
+                <div class="route-item">
+                    <div class="route-badge">สาย 2</div>
+                    <h3>มหาสารคาม - ร้อยเอ็ด</h3>
+                    <div class="route-details">
+                        <p>📍 ระยะทาง: 45 กม.</p>
+                        <p>⏱️ เวลาเดินทาง: 1 ชม. 15 นาที</p>
+                        <p>💰 ค่าโดยสาร: 50 บาท</p>
+                    </div>
+                </div>
+
+                <div class="route-item">
+                    <div class="route-badge">สาย 3</div>
+                    <h3>มหาสารคาม - ขอนแก่น</h3>
+                    <div class="route-details">
+                        <p>📍 ระยะทาง: 60 กม.</p>
+                        <p>⏱️ เวลาเดินทาง: 1 ชม. 30 นาที</p>
+                        <p>💰 ค่าโดยสาร: 70 บาท</p>
+                    </div>
+                </div>
+
+                <div class="route-item">
+                    <div class="route-badge">สาย 4</div>
+                    <h3>มหาสารคาม - นาดูน</h3>
+                    <div class="route-details">
+                        <p>📍 ระยะทาง: 35 กม.</p>
+                        <p>⏱️ เวลาเดินทาง: 1 ชม.</p>
+                        <p>💰 ค่าโดยสาร: 40 บาท</p>
+                    </div>
+                </div>
+
+                <div class="route-item">
+                    <div class="route-badge">สาย 5</div>
+                    <h3>วนรอบในเมือง</h3>
+                    <div class="route-details">
+                        <p>📍 ระยะทาง: 15 กม.</p>
+                        <p>⏱️ เวลาเดินทาง: 30 นาที</p>
+                        <p>💰 ค่าโดยสาร: 15 บาท</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>ติดต่อเรา</h4>
+                    <p>📞 043-711-234</p>
+                    <p>✉️ transport@msk.go.th</p>
+                    <p>📍 สถานีขนส่งมหาสารคาม</p>
+                </div>
+                <div class="footer-section">
+                    <h4>เวลาทำการ</h4>
+                    <p>จันทร์ - ศุกร์: 05:00 - 20:00</p>
+                    <p>เสาร์ - อาทิตย์: 06:00 - 19:00</p>
+                </div>
+                <div class="footer-section">
+                    <h4>ลิงก์ด่วน</h4>
+                    <p><a href="#booking">จองตั๋ว</a></p>
+                    <p><a href="#routes">เส้นทาง</a></p>
+                    <p><a href="#mybookings">ตั๋วของฉัน</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 ระบบจองตั๋วขนส่งมวลชนจังหวัดมหาสารคาม. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal: Login -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>เข้าสู่ระบบ</h2>
+            <form id="loginForm" onsubmit="login(event)">
+                <div class="form-group">
+                    <label>อีเมล</label>
+                    <input type="email" id="loginEmail" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน</label>
+                    <input type="password" id="loginPassword" required class="form-control">
+                </div>
+                <button type="submit" class="btn-primary full-width">เข้าสู่ระบบ</button>
+                <p class="modal-footer-text">
+                    ยังไม่มีบัญชี? <a href="#" onclick="switchModal('loginModal', 'registerModal')">สมัครสมาชิก</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Register -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>สมัครสมาชิก</h2>
+            <form id="registerForm" onsubmit="register(event)">
+                <div class="form-group">
+                    <label>ชื่อ-นามสกุล</label>
+                    <input type="text" id="registerName" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>อีเมล</label>
+                    <input type="email" id="registerEmail" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์</label>
+                    <input type="tel" id="registerPhone" required class="form-control" pattern="[0-9]{10}">
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน</label>
+                    <input type="password" id="registerPassword" required class="form-control" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>ยืนยันรหัสผ่าน</label>
+                    <input type="password" id="registerConfirmPassword" required class="form-control" minlength="6">
+                </div>
+                <button type="submit" class="btn-primary full-width">สมัครสมาชิก</button>
+                <p class="modal-footer-text">
+                    มีบัญชีอยู่แล้ว? <a href="#" onclick="switchModal('registerModal', 'loginModal')">เข้าสู่ระบบ</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Booking Confirmation -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('confirmModal')">&times;</span>
+            <div class="success-icon">✓</div>
+            <h2>จองตั๋วสำเร็จ!</h2>
+            <div class="confirmation-details">
+                <p><strong>รหัสการจอง:</strong> <span id="confirmBookingId"></span></p>
+                <p><strong>เส้นทาง:</strong> <span id="confirmRoute"></span></p>
+                <p><strong>วันที่:</strong> <span id="confirmDate"></span></p>
+                <p><strong>เวลา:</strong> <span id="confirmTime"></span></p>
+                <p><strong>จำนวนผู้โดยสาร:</strong> <span id="confirmPassengers"></span> คน</p>
+                <p><strong>ราคารวม:</strong> <span id="confirmTotal"></span> บาท</p>
+            </div>
+            <div class="payment-info">
+                <h3>วิธีชำระเงิน</h3>
+                <p>กรุณาชำระเงินภายใน 2 ชั่วโมง มิฉะนั้นการจองจะถูกยกเลิกอัตโนมัติ</p>
+                <div class="payment-methods">
+                    <button class="btn-payment" onclick="payAtCounter()">ชำระที่เคาน์เตอร์</button>
+                    <button class="btn-payment" onclick="payOnline()">ชำระออนไลน์</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="payment.js"></script>
+</body>
+</html>

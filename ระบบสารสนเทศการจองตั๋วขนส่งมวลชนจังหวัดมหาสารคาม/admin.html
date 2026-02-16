@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบหลังบ้าน - MSK Transport Admin</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Reset & Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        /* --- Layout Structure --- */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: #60a5fa;
+            font-weight: 500;
+        }
+
+        .menu-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 260px; /* เว้นที่ให้ Sidebar */
+            flex: 1;
+            padding: 2rem;
+            width: calc(100% - 260px); /* บังคับความกว้างไม่ให้ล้น */
+        }
+
+        /* --- Top Bar --- */
+        .top-bar {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between; /* ดันเนื้อหาไปซ้าย-ขวา */
+            align-items: center; /* จัดกึ่งกลางแนวตั้ง */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .top-bar-left h1 {
+            font-size: 1.5rem;
+            color: #111827;
+            margin-bottom: 0.2rem;
+        }
+
+        .top-bar-left p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* --- Dashboard Stats Grid --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.blue::before { background: #3b82f6; }
+        .stat-card.green::before { background: #10b981; }
+        .stat-card.yellow::before { background: #f59e0b; }
+        .stat-card.purple::before { background: #8b5cf6; }
+        .stat-card.red::before { background: #ef4444; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            opacity: 0.2;
+        }
+
+        /* --- Content Cards (White Box) --- */
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .content-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* --- Tables --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .data-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+            white-space: nowrap;
+        }
+
+        .data-table tr:hover {
+            background: #f9fafb;
+        }
+
+        /* --- Buttons & Badges --- */
+        .btn-icon {
+            padding: 6px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-icon:hover { background: #f3f4f6; border-color: #d1d5db; }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        .filter-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .filter-btn:hover { background: #2563eb; }
+
+        .search-filter {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            padding: 0.6rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* --- Sections Logic --- */
+        .admin-section {
+            display: none; /* ซ่อนทั้งหมดก่อน */
+            animation: fadeIn 0.3s ease-out;
+        }
+        .admin-section.active {
+            display: block; /* แสดงเฉพาะตัวที่มี class active */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Quick Actions --- */
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .quick-action-btn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .quick-action-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%); /* ซ่อน Sidebar */
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            /* คุณอาจต้องเพิ่มปุ่ม Hamburger Menu เพื่อเปิด Sidebar ในอนาคต */
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🚌 MSK Admin</h2>
+                <p style="font-size: 0.85rem; opacity: 0.8;">ระบบจัดการตั๋วขนส่ง</p>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-item active" onclick="showAdminSection('dashboard')">
+                    <span class="menu-icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('bookings')">
+                    <span class="menu-icon">🎫</span>
+                    <span>จัดการการจอง</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('users')">
+                    <span class="menu-icon">👥</span>
+                    <span>จัดการสมาชิก</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('routes')">
+                    <span class="menu-icon">🗺️</span>
+                    <span>จัดการเส้นทาง</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('schedules')">
+                    <span class="menu-icon">⏰</span>
+                    <span>จัดการรอบเดินรถ</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('reports')">
+                    <span class="menu-icon">📈</span>
+                    <span>รายงาน</span>
+                </div>
+                <div class="menu-item" onclick="showAdminSection('settings')">
+                    <span class="menu-icon">⚙️</span>
+                    <span>ตั้งค่าระบบ</span>
+                </div>
+                <a href="timetable.html" class="menu-item" target="_blank">
+                    <span class="menu-icon">📅</span>
+                    <span>ดูตารางเวลารถ</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <h1 id="pageTitle">ระบบหลังบ้าน</h1>
+                    <p id="currentDateTime">กำลังโหลดเวลา...</p>
+                </div>
+                <div class="top-bar-right">
+                    <div class="user-profile-badge">
+                        <span>Admin User</span>
+                        <div class="user-avatar">A</div>
+                    </div>
+                </div>
+            </div>
+
+            <section id="dashboard" class="admin-section active">
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-value" id="statTotalBookings">0</div>
+                        <div class="stat-label">การจองทั้งหมด</div>
+                        <div class="stat-icon">📊</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-value" id="statPaidBookings">0</div>
+                        <div class="stat-label">ชำระเงินแล้ว</div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                    <div class="stat-card yellow">
+                        <div class="stat-value" id="statPendingBookings">0</div>
+                        <div class="stat-label">รอตรวจสอบ/ชำระ</div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-value" id="statTotalUsers">0</div>
+                        <div class="stat-label">สมาชิกทั้งหมด</div>
+                        <div class="stat-icon">👥</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-value" id="statRevenue">0</div>
+                        <div class="stat-label">รายได้ (บาท)</div>
+                        <div class="stat-icon">💰</div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3 style="margin-bottom: 1rem;">การดำเนินการด่วน</h3>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="showAdminSection('bookings')">
+                            <span>🎫</span> ดูการจองล่าสุด
+                        </button>
+                        <button class="quick-action-btn" onclick="showAdminSection('users')">
+                            <span>👥</span> จัดการสมาชิก
+                        </button>
+                        <button class="quick-action-btn" onclick="exportData()">
+                            <span>📥</span> Export ข้อมูล
+                        </button>
+                        <button class="quick-action-btn" onclick="generateReport()">
+                            <span>📊</span> สร้างรายงาน
+                        </button>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">กิจกรรมล่าสุด</h3>
+                    </div>
+                    <div class="activity-feed" id="activityFeed">
+                        </div>
+                </div>
+            </section>
+
+            <section id="bookings" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">จัดการการจอง</h3>
+                        <button class="filter-btn" onclick="refreshBookings()">🔄 รีเฟรช</button>
+                    </div>
+
+                    <div class="search-filter">
+                        <input type="text" class="search-box" placeholder="ค้นหา (รหัสจอง, ชื่อ, เบอร์โทร)" id="bookingSearch" onkeyup="filterBookings()">
+                        <select class="search-box" id="bookingStatusFilter" onchange="filterBookings()" style="flex: 0 0 150px;">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="paid">ชำระแล้ว</option>
+                            <option value="pending_verification">รอตรวจสอบสลิป</option>
+                            <option value="pending">รอชำระ</option>
+                            <option value="cancelled">ยกเลิก</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table" id="bookingsTable">
+                            <thead>
+                                <tr>
+                                    <th>รหัสจอง</th>
+                                    <th>ชื่อผู้โดยสาร</th>
+                                    <th>เบอร์โทร</th>
+                                    <th>เส้นทาง</th>
+                                    <th>วันที่</th>
+                                    <th>เวลา</th>
+                                    <th>ผู้โดยสาร</th>
+                                    <th>ราคา</th>
+                                    <th>สถานะ</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="users" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">จัดการสมาชิก</h3>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="filter-btn" onclick="exportUsers()">📥 Export</button>
+                            <button class="filter-btn" onclick="refreshUsers()">🔄 รีเฟรช</button>
+                        </div>
+                    </div>
+
+                    <div class="search-filter">
+                        <input type="text" class="search-box" placeholder="ค้นหาสมาชิก (ชื่อ, อีเมล, เบอร์โทร)" id="userSearch" onkeyup="filterUsers()">
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ชื่อ-นามสกุล</th>
+                                    <th>อีเมล</th>
+                                    <th>เบอร์โทร</th>
+                                    <th>วันที่สมัคร</th>
+                                    <th>จำนวนการจอง</th>
+                                    <th>จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="routes" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">จัดการเส้นทาง</h3>
+                        <button class="filter-btn" onclick="alert('ฟีเจอร์นี้อยู่ระหว่างการพัฒนา')">+ เพิ่มเส้นทาง</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <h4>สาย 1: มหาสารคาม - กันทรวิชัย</h4>
+                            <p style="margin-top:10px;">ระยะทาง: 25 กม. | ค่าโดยสาร: 25 บาท</p>
+                            <p>รอบเดินรถ: 7 รอบ/วัน</p>
+                        </div>
+                        <div class="stat-card green">
+                            <h4>สาย 2: มหาสารคาม - ร้อยเอ็ด</h4>
+                            <p style="margin-top:10px;">ระยะทาง: 45 กม. | ค่าโดยสาร: 50 บาท</p>
+                            <p>รอบเดินรถ: 8 รอบ/วัน</p>
+                        </div>
+                        <div class="stat-card yellow">
+                            <h4>สาย 3: มหาสารคาม - ขอนแก่น</h4>
+                            <p style="margin-top:10px;">ระยะทาง: 60 กม. | ค่าโดยสาร: 70 บาท</p>
+                            <p>รอบเดินรถ: 9 รอบ/วัน</p>
+                        </div>
+                        <div class="stat-card purple">
+                            <h4>สาย 4: มหาสารคาม - นาดูน</h4>
+                            <p style="margin-top:10px;">ระยะทาง: 35 กม. | ค่าโดยสาร: 40 บาท</p>
+                            <p>รอบเดินรถ: 5 รอบ/วัน</p>
+                        </div>
+                        <div class="stat-card red">
+                            <h4>สาย 5: ในเมืองมหาสารคาม</h4>
+                            <p style="margin-top:10px;">ระยะทาง: 15 กม. | ค่าโดยสาร: 15 บาท</p>
+                            <p>รอบเดินรถ: 15 รอบ/วัน</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="schedules" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">จัดการรอบเดินรถ</h3>
+                        <select class="search-box" style="width: auto;" id="scheduleRouteFilter" onchange="loadSchedulesByRoute()">
+                            <option value="">ทุกเส้นทาง</option>
+                            <option value="1">สาย 1: มหาสารคาม - กันทรวิชัย</option>
+                            <option value="2">สาย 2: มหาสารคาม - ร้อยเอ็ด</option>
+                            <option value="3">สาย 3: มหาสารคาม - ขอนแก่น</option>
+                            <option value="4">สาย 4: มหาสารคาม - นาดูน</option>
+                            <option value="5">สาย 5: ในเมืองมหาสารคาม</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสรอบ</th>
+                                    <th>เส้นทาง</th>
+                                    <th>เวลาออก</th>
+                                    <th>เวลาถึง</th>
+                                    <th>ความจุ</th>
+                                    <th>จองแล้ว</th>
+                                    <th>ว่าง</th>
+                                    <th>สถานะ</th>
+                                    <th>% ที่นั่ง</th>
+                                </tr>
+                            </thead>
+                            <tbody id="schedulesTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reports" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">รายงานและสถิติ</h3>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div style="display:flex; flex-direction:column; gap:5px;">
+                            <label>ประเภทรายงาน</label>
+                            <select id="reportType" class="search-box">
+                                <option value="daily">รายวัน</option>
+                                <option value="weekly">รายสัปดาห์</option>
+                                <option value="monthly">รายเดือน</option>
+                                <option value="yearly">รายปี</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:5px;">
+                            <label>วันที่เริ่มต้น</label>
+                            <input type="date" id="reportStartDate" class="search-box">
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:5px;">
+                            <label>วันที่สิ้นสุด</label>
+                            <input type="date" id="reportEndDate" class="search-box">
+                        </div>
+                        <div style="display:flex; flex-direction:column; justify-content: flex-end;">
+                            <button class="filter-btn" onclick="generateReport()">สร้างรายงาน</button>
+                        </div>
+                    </div>
+
+                    <div id="reportContent"></div>
+                </div>
+            </section>
+
+            <section id="settings" class="admin-section">
+                <div class="content-card">
+                    <div class="content-header">
+                        <h3 class="content-title">ตั้งค่าระบบ</h3>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <div style="display:flex; flex-direction:column; gap:1rem;">
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-weight:600;">ชื่อองค์กร</label>
+                                <input type="text" value="สถานีขนส่งจังหวัดมหาสารคาม" class="search-box" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-weight:600;">เบอร์โทรติดต่อ</label>
+                                <input type="tel" value="043-711-234" class="search-box" style="width:100%;">
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:1rem;">
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-weight:600;">อีเมล</label>
+                                <input type="email" value="transport@msk.go.th" class="search-box" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="display:block; margin-bottom:5px; font-weight:600;">เวลาชำระเงิน (ชั่วโมง)</label>
+                                <input type="number" value="2" min="1" max="24" class="search-box" style="width:100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 2rem 0 1rem; border-top: 1px solid #eee; padding-top: 1rem;">การจัดการข้อมูล</h4>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="backupData()">
+                            <span>💾</span> สำรองข้อมูล
+                        </button>
+                        <button class="quick-action-btn" onclick="resetData()">
+                            <span>🔄</span> รีเซ็ตระบบ
+                        </button>
+                        <button class="quick-action-btn" onclick="clearOldData()">
+                            <span>🗑️</span> ล้างข้อมูลเก่า
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

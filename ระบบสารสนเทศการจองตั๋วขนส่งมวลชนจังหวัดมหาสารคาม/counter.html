@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบหน้าเคาน์เตอร์ - MSK Transport</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .admin-header {
+           background:
+    linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+    url("images/4.png");
+
+background-size: cover;        /* ให้ภาพเต็มพื้นที่ */
+background-position: center;   /* จัดกลางแนวนอน-แนวตั้ง */
+background-repeat: no-repeat;  /* ไม่ให้ภาพซ้ำ */
+
+color: white;
+padding: 2rem;
+border-radius: 16px;
+margin-bottom: 2rem;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-header p {
+            opacity: 0.8;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success-color);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-tab-btn {
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .admin-tab-btn.active,
+        .admin-tab-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .admin-section {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-search {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        table th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        table tr:hover {
+            background: #f9fafb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-view {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-pay {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .quick-booking-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .booking-summary-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .summary-item-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .summary-item-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .receipt {
+            background: white;
+            border: 2px dashed var(--gray);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px solid var(--dark);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .receipt-body {
+            margin: 1rem 0;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .receipt-footer {
+            border-top: 2px solid var(--dark);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .receipt, .receipt * {
+                visibility: visible;
+            }
+            .receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🏢 ระบบหน้าเคาน์เตอร์</h1>
+            <p>จัดการการจองตั๋วและรับชำระเงิน</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">พนักงาน: <span id="adminName">Admin</span> | เวลา: <span id="currentTime"></span></p>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalBookingsToday">0</div>
+                <div class="stat-label">📊 การจองวันนี้</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-value" id="paidBookingsToday">0</div>
+                <div class="stat-label">✅ ชำระแล้ว</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="pendingBookingsToday">0</div>
+                <div class="stat-label">⏳ รอชำระ</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-value" id="totalRevenueToday">0</div>
+                <div class="stat-label">💰 รายได้วันนี้ (บาท)</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" onclick="showAdminTab('newBooking')">จองตั๋วใหม่</button>
+            <button class="admin-tab-btn" onclick="showAdminTab('searchBooking')">ค้นหาการจอง</button>
+            <button class="admin-tab-btn" onclick="showAdminTab('allBookings')">การจองทั้งหมด</button>
+            <button class="admin-tab-btn" onclick="showAdminTab('scheduleManagement')">จัดการรอบเดินรถ</button>
+        </div>
+
+        <!-- New Booking Section -->
+        <div id="newBooking" class="admin-section active">
+            <h2>🎫 จองตั๋วหน้าเคาน์เตอร์</h2>
+            
+            <div class="quick-booking-form">
+                <div>
+                    <label class="form-label">ชื่อผู้โดยสาร</label>
+                    <input type="text" id="counterName" class="form-input" placeholder="ชื่อ-นามสกุล">
+                </div>
+                <div>
+                    <label class="form-label">เบอร์โทร</label>
+                    <input type="tel" id="counterPhone" class="form-input" placeholder="0812345678">
+                </div>
+                <div>
+                    <label class="form-label">เส้นทาง</label>
+                    <select id="counterRoute" class="form-input" onchange="updateCounterRouteInfo()">
+                        <option value="">-- เลือกเส้นทาง --</option>
+                        <option value="1" data-from="มหาสารคาม" data-to="กันทรวิชัย" data-price="25">มหาสารคาม - กันทรวิชัย (25 บาท)</option>
+                        <option value="2" data-from="มหาสารคาม" data-to="ร้อยเอ็ด" data-price="50">มหาสารคาม - ร้อยเอ็ด (50 บาท)</option>
+                        <option value="3" data-from="มหาสารคาม" data-to="ขอนแก่น" data-price="70">มหาสารคาม - ขอนแก่น (70 บาท)</option>
+                        <option value="4" data-from="มหาสารคาม" data-to="นาดูน" data-price="40">มหาสารคาม - นาดูน (40 บาท)</option>
+                        <option value="5" data-from="ในเมือง" data-to="มหาสารคาม" data-price="15">วนรอบในเมืองมหาสารคาม (15 บาท)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">วันที่เดินทาง</label>
+                    <input type="date" id="counterDate" class="form-input" onchange="loadCounterSchedules()">
+                </div>
+                <div>
+                    <label class="form-label">เวลาเดินทาง</label>
+                    <select id="counterSchedule" class="form-input" onchange="updateCounterBookingInfo()">
+                        <option value="">-- เลือกเวลา --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">จำนวนผู้โดยสาร</label>
+                    <input type="number" id="counterPassengers" class="form-input" min="1" max="10" value="1" onchange="calculateCounterTotal()">
+                </div>
+                <div>
+                    <label class="form-label">ประเภทผู้โดยสาร</label>
+                    <select id="counterPassengerType" class="form-input" onchange="calculateCounterTotal()">
+                        <option value="1">ผู้ใหญ่ (เต็มราคา)</option>
+                        <option value="0.5">เด็ก/ผู้สูงอายุ (ลด 50%)</option>
+                        <option value="0.8">นักเรียน/นักศึกษา (ลด 20%)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="booking-summary-box">
+                <h3>สรุปการจอง</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-item-label">ต้นทาง</span>
+                        <span class="summary-item-value" id="counterSummaryFrom">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-item-label">ปลายทาง</span>
+                        <span class="summary-item-value" id="counterSummaryTo">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-item-label">วันที่</span>
+                        <span class="summary-item-value" id="counterSummaryDate">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-item-label">เวลา</span>
+                        <span class="summary-item-value" id="counterSummaryTime">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-item-label">ที่นั่งว่าง</span>
+                        <span class="summary-item-value" id="counterAvailableSeats" style="color: var(--success-color)">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-item-label">ราคารวม</span>
+                        <span class="summary-item-value" id="counterTotalPrice" style="color: var(--primary-color); font-size: 2rem;">0 บาท</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn-primary" style="padding: 1rem 3rem;" onclick="bookCounterTicket()">
+                    ยืนยันและออกตั๋ว
+                </button>
+                <button class="btn-secondary" style="padding: 1rem 3rem;" onclick="resetCounterForm()">
+                    ล้างข้อมูล
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Booking Section -->
+        <div id="searchBooking" class="admin-section">
+            <h2>🔍 ค้นหาการจอง</h2>
+            
+            <div class="search-bar">
+                <input type="text" id="searchInput" class="search-input" placeholder="ใส่รหัสการจอง, ชื่อผู้โดยสาร, หรือเบอร์โทร">
+                <button class="btn-search" onclick="searchBookings()">ค้นหา</button>
+            </div>
+
+            <div id="searchResults"></div>
+        </div>
+
+        <!-- All Bookings Section -->
+        <div id="allBookings" class="admin-section">
+            <h2>📋 การจองทั้งหมดวันนี้</h2>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รหัส</th>
+                            <th>ชื่อผู้โดยสาร</th>
+                            <th>เส้นทาง</th>
+                            <th>วันที่</th>
+                            <th>เวลา</th>
+                            <th>ผู้โดยสาร</th>
+                            <th>ราคา</th>
+                            <th>สถานะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allBookingsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Schedule Management Section -->
+        <div id="scheduleManagement" class="admin-section">
+            <h2>🚌 จัดการรอบเดินรถ</h2>
+            
+            <div class="form-group">
+                <label class="form-label">เลือกเส้นทาง</label>
+                <select id="scheduleRouteSelect" class="form-input" onchange="loadSchedulesByRoute()">
+                    <option value="">-- ทุกเส้นทาง --</option>
+                    <option value="1">มหาสารคาม - กันทรวิชัย</option>
+                    <option value="2">มหาสารคาม - ร้อยเอ็ด</option>
+                    <option value="3">มหาสารคาม - ขอนแก่น</option>
+                    <option value="4">มหาสารคาม - นาดูน</option>
+                    <option value="5">วนรอบในเมืองมหาสารคาม</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รหัส</th>
+                            <th>เส้นทาง</th>
+                            <th>เวลา</th>
+                            <th>ความจุ</th>
+                            <th>จองแล้ว</th>
+                            <th>ว่าง</th>
+                            <th>เปอร์เซ็นต์</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="modal-close" onclick="closeModal('receiptModal')">&times;</span>
+            
+            <div class="receipt" id="receiptContent">
+                <div class="receipt-header">
+                    <h2>🎫 ใบเสร็จรับเงิน</h2>
+                    <p>สถานีขนส่งจังหวัดมหาสารคาม</p>
+                    <p style="font-size: 0.9rem;">โทร: 043-711-234</p>
+                </div>
+                
+                <div class="receipt-body">
+                    <div class="receipt-row">
+                        <strong>รหัสการจอง:</strong>
+                        <span id="receiptBookingId"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>ชื่อผู้โดยสาร:</strong>
+                        <span id="receiptName"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>เบอร์โทร:</strong>
+                        <span id="receiptPhone"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>เส้นทาง:</strong>
+                        <span id="receiptRoute"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>วันที่เดินทาง:</strong>
+                        <span id="receiptDate"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>เวลา:</strong>
+                        <span id="receiptTime"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>จำนวนผู้โดยสาร:</strong>
+                        <span id="receiptPassengers"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>ประเภท:</strong>
+                        <span id="receiptPassengerType"></span>
+                    </div>
+                </div>
+                
+                <div class="receipt-footer">
+                    <div class="receipt-row" style="font-size: 1.5rem; font-weight: 700;">
+                        <strong>ราคารวม:</strong>
+                        <span id="receiptTotal"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <strong>วันที่ออกตั๋ว:</strong>
+                        <span id="receiptIssueDate"></span>
+                    </div>
+                    <p style="text-align: center; margin-top: 2rem; color: var(--gray);">
+                        *** กรุณาเก็บใบเสร็จนี้ไว้เป็นหลักฐาน ***<br>
+                        *** มาถึงก่อนเวลาเดินรถ 15 นาที ***
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn-primary full-width" onclick="printReceipt()">พิมพ์ใบเสร็จ</button>
+                <button class="btn-secondary full-width" onclick="closeModal('receiptModal')">ปิด</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="counter.js"></script>
+    <script src="payment.js"></script>
+</body>
+</html>

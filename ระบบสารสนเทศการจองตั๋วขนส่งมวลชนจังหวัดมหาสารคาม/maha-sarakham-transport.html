@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสารสนเทศการขนส่งมวลชนจังหวัดมหาสารคาม</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+    header {
+    background:
+        linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+        url("images/4.png");
+
+    background-size: cover;          /* ให้ภาพเต็มพื้นที่ */
+    background-position: center;     /* จัดกลางแนวนอน-แนวตั้ง */
+    background-repeat: no-repeat;    /* ไม่ให้ภาพซ้ำ */
+
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+
+
+        
+
+        h1 {
+            color: #ffffff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #ffffff;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .route-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .route-card:hover {
+            transform: translateX(10px);
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .route-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .route-name {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .route-details {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .schedule-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .schedule-time {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d84315;
+            margin-bottom: 10px;
+        }
+
+        .station-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .station-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .station-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .fare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .fare-table th, .fare-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .fare-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .fare-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .contact-info {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .news-item {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe0b3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .news-date {
+            color: #ff6b35;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .news-title {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .route-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .schedule-grid, .station-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚌 ระบบสารสนเทศการขนส่งมวลชนจังหวัดมหาสารคาม</h1>
+            <p class="subtitle">ข้อมูลเส้นทาง ตารางเวลา และข่าวสารการเดินทางอย่างครบถ้วน</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('routes')">เส้นทางรถเมล์</button>
+            <button class="tab-btn" onclick="showTab('schedule')">ตารางเวลา</button>
+            <button class="tab-btn" onclick="showTab('stations')">สถานีขนส่ง</button>
+            <button class="tab-btn" onclick="showTab('fare')">ค่าโดยสาร</button>
+            <button class="tab-btn" onclick="showTab('news')">ข่าวสาร</button>
+            <button class="tab-btn" onclick="showTab('contact')">ติดต่อเรา</button>
+        </div>
+
+        <!-- เส้นทางรถเมล์ -->
+        <div id="routes" class="content-section active">
+            <h2 style="color: #667eea; margin-bottom: 20px;">🗺️ เส้นทางรถเมล์ในจังหวัดมหาสารคาม</h2>
+            <input type="text" class="search-box" placeholder="ค้นหาเส้นทาง..." id="routeSearch" onkeyup="searchRoutes()">
+
+            <div class="route-card">
+                <div class="route-header">
+                    <span class="route-number">สาย 1</span>
+                    <span class="route-name">มหาสารคาม - กันทรวิชัย</span>
+                </div>
+                <div class="route-details">
+                    <p><strong>เส้นทาง:</strong> สถานีขนส่งมหาสารคาม → ตลาดเทศบาล → มหาวิทยาลัยมหาสารคาม → โรงพยาบาลมหาสารคาม → อำเภอกันทรวิชัย</p>
+                    <p><strong>ระยะทาง:</strong> 25 กม.</p>
+                    <p><strong>เวลาเดินรถ:</strong> 06:00 - 18:00 น. (ทุก 30 นาที)</p>
+                    <p><strong>ค่าโดยสาร:</strong> 15-25 บาท</p>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <span class="route-number">สาย 2</span>
+                    <span class="route-name">มหาสารคาม - ร้อยเอ็ด</span>
+                </div>
+                <div class="route-details">
+                    <p><strong>เส้นทาง:</strong> สถานีขนส่งมหาสารคาม → ตลาดโกสุม → อำเภอโกสุมพิสัย → สถานีขนส่งร้อยเอ็ด</p>
+                    <p><strong>ระยะทาง:</strong> 45 กม.</p>
+                    <p><strong>เวลาเดินรถ:</strong> 05:30 - 19:00 น. (ทุก 20 นาที)</p>
+                    <p><strong>ค่าโดยสาร:</strong> 35-50 บาท</p>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <span class="route-number">สาย 3</span>
+                    <span class="route-name">มหาสารคาม - ขอนแก่น</span>
+                </div>
+                <div class="route-details">
+                    <p><strong>เส้นทาง:</strong> สถานีขนส่งมหาสารคาม → ตลาดวาปีปทุม → อำเภอบรบือ → สถานีขนส่งขอนแก่น</p>
+                    <p><strong>ระยะทาง:</strong> 60 กม.</p>
+                    <p><strong>เวลาเดินรถ:</strong> 05:00 - 20:00 น. (ทุก 15 นาที)</p>
+                    <p><strong>ค่าโดยสาร:</strong> 50-70 บาท</p>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <span class="route-number">สาย 4</span>
+                    <span class="route-name">มหาสารคาม - นาดูน</span>
+                </div>
+                <div class="route-details">
+                    <p><strong>เส้นทาง:</strong> สถานีขนส่งมหาสารคาม → ตลาดโพนงาม → อำเภอนาดูน → วัดพระธาตุนาดูน</p>
+                    <p><strong>ระยะทาง:</strong> 35 กม.</p>
+                    <p><strong>เวลาเดินรถ:</strong> 06:00 - 17:30 น. (ทุก 40 นาที)</p>
+                    <p><strong>ค่าโดยสาร:</strong> 25-40 บาท</p>
+                </div>
+            </div>
+
+            <div class="route-card">
+                <div class="route-header">
+                    <span class="route-number">สาย 5</span>
+                    <span class="route-name">ในเมืองมหาสารคาม</span>
+                </div>
+                <div class="route-details">
+                    <p><strong>เส้นทาง:</strong> สถานีขนส่งมหาสารคาม → ตลาดเช้า → โรงพยาบาล → มหาวิทยาลัย → บิ๊กซี → ห้างสรรพสินค้า → สถานีขนส่ง</p>
+                    <p><strong>ระยะทาง:</strong> 15 กม. (วนรอบเมือง)</p>
+                    <p><strong>เวลาเดินรถ:</strong> 06:00 - 20:00 น. (ทุก 10 นาที)</p>
+                    <p><strong>ค่าโดยสาร:</strong> 10-15 บาท</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ตารางเวลา -->
+        <div id="schedule" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">⏰ ตารางเวลาเดินรถ</h2>
+            
+            <div class="info-box">
+                <h3>รอบเดินรถช่วงเช้า (Peak Hours)</h3>
+                <p>เวลา 06:00 - 09:00 น. - รถออกบ่อยขึ้นเพื่อรองรับผู้โดยสารในช่วงเร่งด่วน</p>
+            </div>
+
+            <div class="schedule-grid">
+                <div class="schedule-item">
+                    <div class="schedule-time">🌅 06:00 - 09:00</div>
+                    <p><strong>สาย 1-5:</strong> ทุก 10-15 นาที</p>
+                    <p>รอบเช้า - ช่วงเร่งด่วน</p>
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-time">☀️ 09:00 - 16:00</div>
+                    <p><strong>สาย 1-5:</strong> ทุก 20-30 นาที</p>
+                    <p>รอบกลางวัน - ปกติ</p>
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-time">🌆 16:00 - 19:00</div>
+                    <p><strong>สาย 1-5:</strong> ทุก 10-15 นาที</p>
+                    <p>รอบเย็น - ช่วงเร่งด่วน</p>
+                </div>
+
+                <div class="schedule-item">
+                    <div class="schedule-time">🌙 19:00 - 20:00</div>
+                    <p><strong>สาย 1-5:</strong> ทุก 30-40 นาที</p>
+                    <p>รอบค่ำ - รอบสุดท้าย</p>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 30px; background: #fff3cd; border-left: 5px solid #ffc107;">
+                <h3>⚠️ ข้อมูลสำคัญ</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li>วันหยุดราชการและวันหยุดนักขัตฤกษ์ ปรับลดความถี่การเดินรถ</li>
+                    <li>ช่วงเทศกาลสงกรานต์และปีใหม่ เพิ่มรอบเดินรถพิเศษ</li>
+                    <li>กรณีฝนตกหนักหรือสภาพอากาศไม่เอื้ออำนวย อาจมีการปรับเปลี่ยนตารางเวลา</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- สถานีขนส่ง -->
+        <div id="stations" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">🏢 สถานีขนส่งและจุดจอดรถ</h2>
+
+            <div class="station-list">
+                <div class="station-card">
+                    <div class="station-name">🚏 สถานีขนส่งผู้โดยสารจังหวัดมหาสารคาม</div>
+                    <p><strong>ที่อยู่:</strong> ถนนราชวิถี ตำบลตลาด อำเภอเมือง</p>
+                    <p><strong>เวลาทำการ:</strong> 05:00 - 22:00 น.</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.8;">
+                        <li>ห้องน้ำสะอาด</li>
+                        <li>ร้านค้า ร้านอาหาร</li>
+                        <li>ที่จอดรถ 200 คัน</li>
+                        <li>จุดบริการข้อมูล</li>
+                        <li>WiFi ฟรี</li>
+                    </ul>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-name">🚏 จุดจอดตลาดเทศบาล</div>
+                    <p><strong>ที่อยู่:</strong> ถนนนครสวรรค์ ตำบลตลาด</p>
+                    <p><strong>เส้นทางที่ผ่าน:</strong> สาย 1, 5</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong> ป้ายรถเมล์ มีหลังคา</p>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-name">🚏 จุดจอดมหาวิทยาลัยมหาสารคาม</div>
+                    <p><strong>ที่อยู่:</strong> ถนนขามเรียง ตำบลขามเรียง</p>
+                    <p><strong>เส้นทางที่ผ่าน:</strong> สาย 1, 5</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong> ป้ายรถเมล์ ที่นั่งพัก</p>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-name">🚏 จุดจอดโรงพยาบาลมหาสารคาม</div>
+                    <p><strong>ที่อยู่:</strong> ถนนแจ้งสนิท ตำบลตลาด</p>
+                    <p><strong>เส้นทางที่ผ่าน:</strong> สาย 1, 5</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong> ป้ายรถเมล์ มีหลังคา</p>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-name">🚏 จุดจอดบิ๊กซี มหาสารคาม</div>
+                    <p><strong>ที่อยู่:</strong> ถนนเลี่ยงเมือง ตำบลเกิ้ง</p>
+                    <p><strong>เส้นทางที่ผ่าน:</strong> สาย 3, 5</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong> ป้ายรถเมล์ ลานจอดรถ</p>
+                </div>
+
+                <div class="station-card">
+                    <div class="station-name">🚏 สถานีขนส่งกันทรวิชัย</div>
+                    <p><strong>ที่อยู่:</strong> อำเภอกันทรวิชัย</p>
+                    <p><strong>เส้นทางที่ผ่าน:</strong> สาย 1</p>
+                    <p><strong>สิ่งอำนวยความสะดวก:</strong> ห้องน้ำ ร้านค้า</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ค่าโดยสาร -->
+        <div id="fare" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">💰 อัตราค่าโดยสาร</h2>
+
+            <div class="info-box">
+                <h3>📋 หลักเกณฑ์การคิดค่าโดยสาร</h3>
+                <p>ค่าโดยสารคิดตามระยะทางและประเภทของรถโดยสาร โดยมีการจำแนกเป็นรถโดยสารธรรมดาและรถโดยสารปรับอากาศ</p>
+            </div>
+
+            <table class="fare-table">
+                <thead>
+                    <tr>
+                        <th>เส้นทาง</th>
+                        <th>ระยะทาง (กม.)</th>
+                        <th>ค่าโดยสารธรรมดา</th>
+                        <th>ค่าโดยสารปรับอากาศ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>มหาสารคาม - กันทรวิชัย</td>
+                        <td>25</td>
+                        <td>15-25 บาท</td>
+                        <td>30-40 บาท</td>
+                    </tr>
+                    <tr>
+                        <td>มหาสารคาม - ร้อยเอ็ด</td>
+                        <td>45</td>
+                        <td>35-50 บาท</td>
+                        <td>60-80 บาท</td>
+                    </tr>
+                    <tr>
+                        <td>มหาสารคาม - ขอนแก่น</td>
+                        <td>60</td>
+                        <td>50-70 บาท</td>
+                        <td>90-120 บาท</td>
+                    </tr>
+                    <tr>
+                        <td>มหาสารคาม - นาดูน</td>
+                        <td>35</td>
+                        <td>25-40 บาท</td>
+                        <td>50-65 บาท</td>
+                    </tr>
+                    <tr>
+                        <td>ในเมืองมหาสารคาม</td>
+                        <td>15</td>
+                        <td>10-15 บาท</td>
+                        <td>20-25 บาท</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box" style="margin-top: 30px; background: #e8f5e9; border-left: 5px solid #4caf50;">
+                <h3>🎫 ส่วนลดพิเศษ</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>เด็กอายุต่ำกว่า 12 ปี:</strong> ลด 50%</li>
+                    <li><strong>ผู้สูงอายุ 60 ปีขึ้นไป:</strong> ลด 50%</li>
+                    <li><strong>นักเรียน นักศึกษา:</strong> ลด 20% (แสดงบัตรนักเรียน/นักศึกษา)</li>
+                    <li><strong>ผู้พิการ:</strong> ลด 50% (แสดงบัตรผู้พิการ)</li>
+                    <li><strong>พระสงฆ์:</strong> ฟรี</li>
+                </ul>
+            </div>
+
+            <div class="info-box" style="margin-top: 20px; background: #fff9e6; border-left: 5px solid #ff9800;">
+                <h3>💳 บัตรโดยสารรายเดือน</h3>
+                <p><strong>ในเมืองมหาสารคาม:</strong> 600 บาท/เดือน (เดินทางไม่จำกัด)</p>
+                <p><strong>นักเรียน/นักศึกษา:</strong> 400 บาท/เดือน</p>
+                <p>สามารถซื้อได้ที่สถานีขนส่งผู้โดยสารจังหวัดมหาสารคาม</p>
+            </div>
+        </div>
+
+        <!-- ข่าวสาร -->
+        <div id="news" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">📰 ข่าวสารและประชาสัมพันธ์</h2>
+
+            <div class="news-item">
+                <div class="news-date">📅 14 กุมภาพันธ์ 2569</div>
+                <div class="news-title">🎉 เปิดเส้นทางใหม่ มหาสารคาม - บัวแดง</div>
+                <p>ขนส่งจังหวัดมหาสารคามเปิดให้บริการเส้นทางใหม่ มหาสารคาม - อำเภอบัวแดง จำนวน 5 รอบต่อวัน เริ่ม 1 มีนาคม 2569 เพื่ออำนวยความสะดวกแก่ประชาชน</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">📅 10 กุมภาพันธ์ 2569</div>
+                <div class="news-title">🚌 เพิ่มรอบเดินรถช่วงเทศกาลวาเลนไทน์</div>
+                <p>เนื่องในเทศกาลวันวาเลนไทน์ ทางสถานีขนส่งจะเพิ่มความถี่การเดินรถในเส้นทางหลักทุกสาย โดยเฉพาะเส้นทางไปห้างสรรพสินค้าและแหล่งท่องเที่ยว</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">📅 5 กุมภาพันธ์ 2569</div>
+                <div class="news-title">💳 ระบบชำระค่าโดยสารด้วยบัตรอิเล็กทรอนิกส์</div>
+                <p>เริ่มใช้ระบบ E-Payment รับชำระค่าโดยสารผ่านบัตรอิเล็กทรอนิกส์และ QR Code ในรถโดยสารทุกสาย สะดวก รวดเร็ว ปลอดภัย</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">📅 1 กุมภาพันธ์ 2569</div>
+                <div class="news-title">🔧 ปรับปรุงสถานีขนส่งผู้โดยสาร</div>
+                <p>อยู่ระหว่างการปรับปรุงสถานีขนส่งผู้โดยสารจังหวัดมหาสารคาม เพิ่มจุดบริการ ห้องน้ำ และพื้นที่จอดรถ คาดว่าจะแล้วเสร็จภายในเดือนมีนาคม 2569</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">📅 25 มกราคม 2569</div>
+                <div class="news-title">🌱 รถโดยสารพลังงานสะอาด</div>
+                <p>เตรียมจัดหารถโดยสารพลังงานไฟฟ้า (EV Bus) จำนวน 10 คัน เพื่อใช้ในเส้นทางในเมืองมหาสารคาม ลดมมลพิษและเป็นมิตรกับสิ่งแวดล้อม</p>
+            </div>
+        </div>
+
+        <!-- ติดต่อเรา -->
+        <div id="contact" class="content-section">
+            <h2 style="color: #667eea; margin-bottom: 20px;">📞 ติดต่อเรา</h2>
+
+            <div class="contact-info">
+                <h3 style="margin-bottom: 20px;">สำนักงานขนส่งจังหวัดมหาสารคาม</h3>
+                
+                <div class="contact-item">
+                    <div class="icon">📍</div>
+                    <div>
+                        <strong>ที่อยู่:</strong> 123 ถนนราชวิถี ตำบลตลาด อำเภอเมือง จังหวัดมหาสารคาม 44000
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="icon">📞</div>
+                    <div>
+                        <strong>โทรศัพท์:</strong> 043-711-234, 043-711-235
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="icon">📠</div>
+                    <div>
+                        <strong>โทรสาร:</strong> 043-711-236
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="icon">✉️</div>
+                    <div>
+                        <strong>อีเมล:</strong> transport@mahasarakham.go.th
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="icon">🌐</div>
+                    <div>
+                        <strong>เว็บไซต์:</strong> www.mahasarakhamtransport.go.th
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="icon">🕐</div>
+                    <div>
+                        <strong>เวลาทำการ:</strong> จันทร์ - ศุกร์ 08:30 - 16:30 น. (พักเที่ยง 12:00-13:00 น.)
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin-top: 30px;">
+                <h3>🆘 ศูนย์รับเรื่องร้องเรียน</h3>
+                <div class="contact-item" style="margin-top: 15px;">
+                    <div class="icon">📱</div>
+                    <div>
+                        <strong>สายด่วน:</strong> 1584 (ตลอด 24 ชั่วโมง)
+                    </div>
+                </div>
+                <p style="margin-top: 15px; line-height: 1.8;">
+                    รับเรื่องร้องเรียนเกี่ยวกับการให้บริการ เช่น พนักงานไม่สุภาพ ขับรถไม่ปลอดภัย ไม่ตรงเวลา 
+                    หรือขอสอบถามข้อมูลการเดินทาง
+                </p>
+            </div>
+
+            <div class="info-box" style="margin-top: 20px; background: #e3f2fd; border-left: 5px solid #2196f3;">
+                <h3>💬 ช่องทางโซเชียลมีเดีย</h3>
+                <p style="line-height: 2; margin-top: 10px;">
+                    📘 Facebook: ขนส่งจังหวัดมหาสารคาม<br>
+                    📸 Instagram: @msk_transport<br>
+                    🐦 Twitter: @MSKTransport<br>
+                    📱 LINE Official: @msktransport
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // ซ่อนทุก section
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // ลบ active class จากทุกปุ่ม
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // แสดง section ที่เลือกและเพิ่ม active class ให้ปุ่ม
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function searchRoutes() {
+            const input = document.getElementById('routeSearch');
+            const filter = input.value.toUpperCase();
+            const cards = document.querySelectorAll('.route-card');
+
+            cards.forEach(card => {
+                const text = card.textContent || card.innerText;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // เพิ่มเอฟเฟกต์เมื่อ scroll
+        window.addEventListener('scroll', function() {
+            const cards = document.querySelectorAll('.route-card, .news-item, .station-card');
+            cards.forEach(card => {
+                const position = card.getBoundingClientRect();
+                if (position.top < window.innerHeight && position.bottom >= 0) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

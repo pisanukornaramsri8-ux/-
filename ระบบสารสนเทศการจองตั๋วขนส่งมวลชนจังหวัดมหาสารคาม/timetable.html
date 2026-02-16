@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตารางเวลารถเข้า-ออก | MSK Transport</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet"></head>
+    
+    <style>
+        .timetable-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .timetable-header {
+            background:
+        linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+        url("images/3.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+            color: rgb(255, 255, 255);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .timetable-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .timetable-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .route-timetable {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .route-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #f0f0f0;
+            margin-bottom: 2rem;
+        }
+
+        .route-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .route-info {
+            flex: 1;
+        }
+
+        .route-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .route-details {
+            color: #6b7280;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .route-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            color: #374151;
+            border-bottom: 2px solid #d1d5db;
+        }
+
+        .schedule-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .schedule-table tr:hover {
+            background: #fafafa;
+        }
+
+        .time-badge {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 700;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .time-badge.departure {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+        }
+
+        .time-badge.arrival {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+        }
+
+        .duration-badge {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .legend {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .frequency-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .freq-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .freq-dot.high { background: #10b981; }
+        .freq-dot.medium { background: #f59e0b; }
+        .freq-dot.low { background: #ef4444; }
+
+        @media (max-width: 768px) {
+            .timetable-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .route-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .route-details {
+                justify-content: center;
+            }
+
+            .schedule-table {
+                font-size: 0.9rem;
+            }
+
+            .schedule-table th,
+            .schedule-table td {
+                padding: 0.7rem 0.5rem;
+            }
+        }
+
+        .quick-filter {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="timetable-container">
+        <!-- Header -->
+        <div class="timetable-header">
+            <h1>⏰ ตารางเวลารถเข้า-ออก</h1>
+            <p>ระบบสารสนเทศการจองตั๋วขนส่งมวลชนจังหวัดมหาสารคาม</p>
+            <p style="font-size: 1rem; margin-top: 1rem;">
+                อัพเดทล่าสุด: <span id="updateTime"></span>
+            </p>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <h3 style="text-align: center; margin-bottom: 1rem;">คำอธิบายสัญลักษณ์</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <span class="time-badge departure">08:00</span>
+                    <span>เวลาออกจากต้นทาง</span>
+                </div>
+                <div class="legend-item">
+                    <span class="time-badge arrival">08:45</span>
+                    <span>เวลาถึงปลายทาง</span>
+                </div>
+                <div class="legend-item">
+                    <span class="duration-badge">⏱️ 45 นาที</span>
+                    <span>ระยะเวลาเดินทาง</span>
+                </div>
+                <div class="legend-item">
+                    <div class="frequency-indicator">
+                        <div class="freq-dot high"></div>
+                        <div class="freq-dot high"></div>
+                        <div class="freq-dot high"></div>
+                    </div>
+                    <span>ความถี่สูง (15 นาที)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="frequency-indicator">
+                        <div class="freq-dot medium"></div>
+                        <div class="freq-dot medium"></div>
+                    </div>
+                    <span>ความถี่ปานกลาง (20-30 นาที)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="frequency-indicator">
+                        <div class="freq-dot low"></div>
+                    </div>
+                    <span>ความถี่ต่ำ (40+ นาที)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Filter -->
+        <div class="quick-filter">
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterRoute('all')">ทุกเส้นทาง</button>
+                <button class="filter-btn" onclick="filterRoute('1')">สาย 1</button>
+                <button class="filter-btn" onclick="filterRoute('2')">สาย 2</button>
+                <button class="filter-btn" onclick="filterRoute('3')">สาย 3</button>
+                <button class="filter-btn" onclick="filterRoute('4')">สาย 4</button>
+                <button class="filter-btn" onclick="filterRoute('5')">สาย 5</button>
+            </div>
+        </div>
+
+        <!-- Route 1 -->
+        <div class="route-timetable" data-route="1">
+            <div class="route-header">
+                <div class="route-badge">สาย 1</div>
+                <div class="route-info">
+                    <div class="route-name">มหาสารคาม - กันทรวิชัย</div>
+                    <div class="route-details">
+                        <div class="route-detail-item">📍 ระยะทาง: 25 กม.</div>
+                        <div class="route-detail-item">⏱️ ระยะเวลา: 45 นาที</div>
+                        <div class="route-detail-item">💰 ค่าโดยสาร: 25 บาท</div>
+                        <div class="route-detail-item">🚌 จำนวนรอบ: 7 รอบ/วัน</div>
+                    </div>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>รอบที่</th>
+                        <th>เวลาออก (มหาสารคาม)</th>
+                        <th>เวลาถึง (กันทรวิชัย)</th>
+                        <th>ระยะเวลา</th>
+                        <th>ความถี่</th>
+                        <th>หมายเหตุ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>รอบที่ 1</strong></td>
+                        <td><span class="time-badge departure">06:00</span></td>
+                        <td><span class="time-badge arrival">06:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>รอบเช้า</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 2</strong></td>
+                        <td><span class="time-badge departure">08:00</span></td>
+                        <td><span class="time-badge arrival">08:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>ช่วงเร่งด่วน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 3</strong></td>
+                        <td><span class="time-badge departure">10:00</span></td>
+                        <td><span class="time-badge arrival">10:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 4</strong></td>
+                        <td><span class="time-badge departure">12:00</span></td>
+                        <td><span class="time-badge arrival">12:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>เที่ยงวัน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 5</strong></td>
+                        <td><span class="time-badge departure">14:00</span></td>
+                        <td><span class="time-badge arrival">14:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 6</strong></td>
+                        <td><span class="time-badge departure">16:00</span></td>
+                        <td><span class="time-badge arrival">16:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>ช่วงเร่งด่วน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 7</strong></td>
+                        <td><span class="time-badge departure">18:00</span></td>
+                        <td><span class="time-badge arrival">18:45</span></td>
+                        <td><span class="duration-badge">⏱️ 45 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot medium"></div><div class="freq-dot medium"></div></div></td>
+                        <td>รอบสุดท้าย</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Route 2 -->
+        <div class="route-timetable" data-route="2">
+            <div class="route-header">
+                <div class="route-badge">สาย 2</div>
+                <div class="route-info">
+                    <div class="route-name">มหาสารคาม - ร้อยเอ็ด</div>
+                    <div class="route-details">
+                        <div class="route-detail-item">📍 ระยะทาง: 45 กม.</div>
+                        <div class="route-detail-item">⏱️ ระยะเวลา: 1 ชม. 15 นาที</div>
+                        <div class="route-detail-item">💰 ค่าโดยสาร: 50 บาท</div>
+                        <div class="route-detail-item">🚌 จำนวนรอบ: 8 รอบ/วัน</div>
+                    </div>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>รอบที่</th>
+                        <th>เวลาออก (มหาสารคาม)</th>
+                        <th>เวลาถึง (ร้อยเอ็ด)</th>
+                        <th>ระยะเวลา</th>
+                        <th>ความถี่</th>
+                        <th>หมายเหตุ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>รอบที่ 1</strong></td>
+                        <td><span class="time-badge departure">05:30</span></td>
+                        <td><span class="time-badge arrival">06:45</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>รอบแรก</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 2</strong></td>
+                        <td><span class="time-badge departure">07:00</span></td>
+                        <td><span class="time-badge arrival">08:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>ช่วงเร่งด่วน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 3</strong></td>
+                        <td><span class="time-badge departure">09:00</span></td>
+                        <td><span class="time-badge arrival">10:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 4</strong></td>
+                        <td><span class="time-badge departure">11:00</span></td>
+                        <td><span class="time-badge arrival">12:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 5</strong></td>
+                        <td><span class="time-badge departure">13:00</span></td>
+                        <td><span class="time-badge arrival">14:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 6</strong></td>
+                        <td><span class="time-badge departure">15:00</span></td>
+                        <td><span class="time-badge arrival">16:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>ช่วงเร่งด่วน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 7</strong></td>
+                        <td><span class="time-badge departure">17:00</span></td>
+                        <td><span class="time-badge arrival">18:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>ช่วงเร่งด่วน</td>
+                    </tr>
+                    <tr>
+                        <td><strong>รอบที่ 8</strong></td>
+                        <td><span class="time-badge departure">19:00</span></td>
+                        <td><span class="time-badge arrival">20:15</span></td>
+                        <td><span class="duration-badge">⏱️ 75 นาที</span></td>
+                        <td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td>
+                        <td>รอบสุดท้าย</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Route 3 -->
+        <div class="route-timetable" data-route="3">
+            <div class="route-header">
+                <div class="route-badge">สาย 3</div>
+                <div class="route-info">
+                    <div class="route-name">มหาสารคาม - ขอนแก่น</div>
+                    <div class="route-details">
+                        <div class="route-detail-item">📍 ระยะทาง: 60 กม.</div>
+                        <div class="route-detail-item">⏱️ ระยะเวลา: 1 ชม. 30 นาที</div>
+                        <div class="route-detail-item">💰 ค่าโดยสาร: 70 บาท</div>
+                        <div class="route-detail-item">🚌 จำนวนรอบ: 9 รอบ/วัน</div>
+                    </div>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>รอบที่</th>
+                        <th>เวลาออก (มหาสารคาม)</th>
+                        <th>เวลาถึง (ขอนแก่น)</th>
+                        <th>ระยะเวลา</th>
+                        <th>ความถี่</th>
+                        <th>หมายเหตุ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>รอบที่ 1</strong></td><td><span class="time-badge departure">05:00</span></td><td><span class="time-badge arrival">06:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>รอบแรก</td></tr>
+                    <tr><td><strong>รอบที่ 2</strong></td><td><span class="time-badge departure">06:30</span></td><td><span class="time-badge arrival">08:00</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>ช่วงเร่งด่วน</td></tr>
+                    <tr><td><strong>รอบที่ 3</strong></td><td><span class="time-badge departure">08:00</span></td><td><span class="time-badge arrival">09:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 4</strong></td><td><span class="time-badge departure">10:00</span></td><td><span class="time-badge arrival">11:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 5</strong></td><td><span class="time-badge departure">12:00</span></td><td><span class="time-badge arrival">13:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 6</strong></td><td><span class="time-badge departure">14:00</span></td><td><span class="time-badge arrival">15:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 7</strong></td><td><span class="time-badge departure">16:00</span></td><td><span class="time-badge arrival">17:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>ช่วงเร่งด่วน</td></tr>
+                    <tr><td><strong>รอบที่ 8</strong></td><td><span class="time-badge departure">18:00</span></td><td><span class="time-badge arrival">19:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 9</strong></td><td><span class="time-badge departure">20:00</span></td><td><span class="time-badge arrival">21:30</span></td><td><span class="duration-badge">⏱️ 90 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot high"></div><div class="freq-dot high"></div><div class="freq-dot high"></div></div></td><td>รอบสุดท้าย</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Route 4 & 5 similar structure... -->
+        <div class="route-timetable" data-route="4">
+            <div class="route-header">
+                <div class="route-badge">สาย 4</div>
+                <div class="route-info">
+                    <div class="route-name">มหาสารคาม - นาดูน</div>
+                    <div class="route-details">
+                        <div class="route-detail-item">📍 ระยะทาง: 35 กม.</div>
+                        <div class="route-detail-item">⏱️ ระยะเวลา: 1 ชม.</div>
+                        <div class="route-detail-item">💰 ค่าโดยสาร: 40 บาท</div>
+                        <div class="route-detail-item">🚌 จำนวนรอบ: 5 รอบ/วัน</div>
+                    </div>
+                </div>
+            </div>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>รอบที่</th>
+                        <th>เวลาออก (มหาสารคาม)</th>
+                        <th>เวลาถึง (นาดูน)</th>
+                        <th>ระยะเวลา</th>
+                        <th>ความถี่</th>
+                        <th>หมายเหตุ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>รอบที่ 1</strong></td><td><span class="time-badge departure">06:00</span></td><td><span class="time-badge arrival">07:00</span></td><td><span class="duration-badge">⏱️ 60 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot low"></div></div></td><td>รอบเช้า</td></tr>
+                    <tr><td><strong>รอบที่ 2</strong></td><td><span class="time-badge departure">08:30</span></td><td><span class="time-badge arrival">09:30</span></td><td><span class="duration-badge">⏱️ 60 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot low"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 3</strong></td><td><span class="time-badge departure">11:00</span></td><td><span class="time-badge arrival">12:00</span></td><td><span class="duration-badge">⏱️ 60 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot low"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 4</strong></td><td><span class="time-badge departure">13:30</span></td><td><span class="time-badge arrival">14:30</span></td><td><span class="duration-badge">⏱️ 60 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot low"></div></div></td><td>-</td></tr>
+                    <tr><td><strong>รอบที่ 5</strong></td><td><span class="time-badge departure">16:00</span></td><td><span class="time-badge arrival">17:00</span></td><td><span class="duration-badge">⏱️ 60 นาที</span></td><td><div class="frequency-indicator"><div class="freq-dot low"></div></div></td><td>รอบสุดท้าย</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="route-timetable" data-route="5">
+            <div class="route-header">
+                <div class="route-badge">สาย 5</div>
+                <div class="route-info">
+                    <div class="route-name">วนรอบในเมืองมหาสารคาม</div>
+                    <div class="route-details">
+                        <div class="route-detail-item">📍 ระยะทาง: 15 กม.</div>
+                        <div class="route-detail-item">⏱️ ระยะเวลา: 30 นาที</div>
+                        <div class="route-detail-item">💰 ค่าโดยสาร: 15 บาท</div>
+                        <div class="route-detail-item">🚌 จำนวนรอบ: 15 รอบ/วัน</div>
+                    </div>
+                </div>
+            </div>
+            <p style="text-align: center; padding: 2rem; color: #6b7280;">
+                <strong>เดินรถทุก 1 ชั่วโมง</strong> ตั้งแต่ <span class="time-badge departure">06:00</span> ถึง <span class="time-badge departure">20:00</span>
+                <br><br>
+                รอบที่: 06:00, 07:00, 08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00, 17:00, 18:00, 19:00, 20:00
+            </p>
+        </div>
+
+        <!-- Back Button -->
+        <div style="text-align: center; margin: 3rem 0;">
+            <a href="index.html" class="filter-btn" style="display: inline-block; text-decoration: none;">
+                ← กลับหน้าหลัก
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('updateTime').textContent = now.toLocaleString('th-TH', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        updateTime();
+
+        // Filter routes
+        function filterRoute(routeId) {
+            const routes = document.querySelectorAll('.route-timetable');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            // Update button states
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide routes
+            routes.forEach(route => {
+                if (routeId === 'all' || route.dataset.route === routeId) {
+                    route.style.display = 'block';
+                } else {
+                    route.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
